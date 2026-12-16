@@ -3,77 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Venezia Walk</title>
-<link rel="stylesheet" href="https://unpkg.com"/>
+<title>Venezia Passo 1</title>
 <style>
-html,body,#map{height:100%;margin:0;padding:0;font-family:-apple-system,sans-serif}
-.bar{position:fixed;top:12px;left:10px;right:10px;z-index:999;display:flex;flex-direction:column;gap:8px}
-input{width:100%;padding:12px 16px;border-radius:24px;border:none;box-shadow:0 3px 12px rgba(0,0,0,.2);font-size:16px}
-.row{display:flex;gap:6px;overflow-x:auto}
-.row::-webkit-scrollbar{display:none}
-button{background:#fff;border:none;padding:8px 14px;border-radius:20px;font-weight:600;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.15)}
-button.on{background:#1a73e8;color:#fff}
-.gps{position:fixed;right:14px;bottom:30px;z-index:999;width:52px;height:52px;border-radius:50%;font-size:22px;padding:0}
+  html, body, #map { height: 100%; margin: 0; padding: 0; }
 </style>
 </head>
 <body>
-<div class="bar">
-<input id="q" placeholder="Cerca a Venezia (es. Rialto)...">
-<div class="row">
-<button onclick="load('drinking_water',this)">💧 Fontane</button>
-<button onclick="load('tobacco',this)">🚬 Tabacchi</button>
-<button onclick="load('supermarket',this)">🛒 Alimentari</button>
-<button onclick="load('post_office',this)">📮 Poste</button>
-<button onclick="load('pharmacy',this)">🏥 Farmacie</button>
-<button onclick="load('museum',this)">🖼️ Musei</button>
-<button onclick="load('hotel',this)">🏨 Hotel</button>
-</div>
-</div>
-<button class="gps" onclick="me()">🎯</button>
 <div id="map"></div>
-<script src="https://unpkg.com"></script>
 <script>
-const map=L.map('map',{zoomControl:false}).setView([45.4371,12.3326],15);
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
-let layer=L.layerGroup().addTo(map),uPos=[45.4371,12.3326],uMark,line;
+  const h = "https://";
+  const l = document.createElement("link");
+  l.rel = "stylesheet";
+  l.href = h + "unpkg.com" + "/leaflet@1.9.4/dist/leaflet.css";
+  document.head.appendChild(l);
 
-function me(){
-  navigator.geolocation.watchPosition(p=>{
-    uPos=[p.coords.latitude,p.coords.longitude];
-    if(!uMark)uMark=L.circleMarker(uPos,{radius:9,fillColor:'#1a73e8',color:'#fff',weight:3,fillOpacity:1}).addTo(map);
-    else uMark.setLatLng(uPos);
-    map.setView(uPos,16);
-  });
-}
-me();
+  const s = document.createElement("script");
+  s.src = h + "unpkg.com" + "/leaflet@1.9.4/dist/leaflet.js";
+  s.onload = () => {
+    const map = L.map("map").setView([45.4371, 12.3326], 15);
+    L.tileLayer(h + "tile.openstreetmap.org" + "/{z}/{x}/{y}.png").addTo(map);
 
-async function load(type,btn){
-  document.querySelectorAll('button').forEach(b=>b.classList.remove('on'));
-  btn.classList.add('on');
-  layer.clearLayers();
-  const k=(type==='tobacco'||type==='supermarket')?'shop':(type==='museum'||type==='hotel')?'tourism':'amenity';
-  const q=`[out:json];node["${k}"="${type}"](45.425,12.305,45.450,12.365);out;`;
-  const r=await fetch('https://overpass-api.de);
-  const d=await r.json();
-  d.elements.forEach(e=>{
-    const m=L.circleMarker([e.lat,e.lon],{radius:8,fillColor:'#ea4335',color:'#fff',weight:2,fillOpacity:1}).addTo(layer);
-    m.bindPopup(`<b>${e.tags.name||type}</b><br><button onclick="go(${e.lat},${e.lon})">🚶 Vai qui</button>`);
-  });
-}
-
-async function go(lat,lon){
-  const r=await fetch(`https://project-osrm.org{uPos[1]},${uPos[0]};${lon},${lat}?overview=full&geometries=geojson`);
-  const d=await r.json();
-  if(line)map.removeLayer(line);
-  line=L.geoJSON(d.routes[0].geometry,{style:{color:'#1a73e8',weight:6}}).addTo(map);
-  alert(`Distanza: ${Math.round(d.routes[0].distance)}m • Tempo: ${Math.max(1,Math.round(d.routes[0].duration/60))} min`);
-}
-
-document.getElementById('q').onchange=async e=>{
-  const r=await fetch('https://openstreetmap.org(e.target.value+' Venezia'));
-  const d=await r.json();
-  if(d[0])map.setView([d[0].lat,d[0].lon],17);
-};
+    navigator.geolocation.watchPosition(p => {
+      const pos = [p.coords.latitude, p.coords.longitude];
+      L.circleMarker(pos, { radius: 9, fillColor: "#1a73e8", color: "#fff", weight: 3, fillOpacity: 1 }).addTo(map);
+      map.setView(pos, 16);
+    });
+  };
+  document.body.appendChild(s);
 </script>
 </body>
 </html>
