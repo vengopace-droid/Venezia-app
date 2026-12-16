@@ -5,51 +5,58 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>Venezia Walk</title>
-<link rel="stylesheet" href="https://unpkg.com" />
+<title>Venezia Walk - Mappa & Guida</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-html,body,#map{height:100%;width:100%;overflow:hidden;background:#e5e3df}
+html,body,#map{height:100%;width:100%;overflow:hidden;background:#e8eaed}
 
+/* Barra ricerca stile Google Maps */
 .top-ui{position:absolute;top:env(safe-area-inset-top,12px);left:10px;right:10px;z-index:1000;display:flex;flex-direction:column;gap:8px;pointer-events:none}
-.search-box{pointer-events:auto;display:flex;background:#fff;border-radius:24px;padding:11px 16px;box-shadow:0 3px 12px rgba(0,0,0,.18);align-items:center;gap:10px}
+.search-box{pointer-events:auto;display:flex;background:#fff;border-radius:26px;padding:11px 16px;box-shadow:0 3px 14px rgba(0,0,0,.22);align-items:center;gap:10px}
 .search-box input{border:none;outline:none;width:100%;font-size:16px;color:#111}
-.clear-q{background:none;border:none;font-size:16px;color:#888;display:none}
+.clear-q{background:none;border:none;font-size:17px;color:#70757a;display:none}
 
+/* Caselle categorie */
 .cats{pointer-events:auto;display:flex;gap:7px;overflow-x:auto;padding:2px 2px 6px}
 .cats::-webkit-scrollbar{display:none}
-.cat{background:#fff;border:1px solid #e0e0e0;border-radius:20px;padding:8px 14px;font-size:13px;font-weight:600;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.1);color:#222;display:flex;align-items:center;gap:5px}
+.cat{background:#fff;border:1px solid #dadce0;border-radius:20px;padding:8px 14px;font-size:13px;font-weight:600;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.12);color:#202124;display:flex;align-items:center;gap:5px}
 .cat.active{background:#1a73e8;color:#fff;border-color:#1a73e8}
 
+/* Sotto-filtro stelle hotel */
 .sub-cats{pointer-events:auto;display:none;gap:6px;overflow-x:auto;padding-bottom:4px}
 .sub-cats.show{display:flex}
 .sub-cat{background:#fff;border:1px solid #1a73e8;color:#1a73e8;border-radius:16px;padding:5px 11px;font-size:12px;font-weight:700;white-space:nowrap}
 .sub-cat.active{background:#1a73e8;color:#fff}
 
-.right-controls{position:absolute;right:12px;top:155px;z-index:1000;display:flex;flex-direction:column;gap:10px;align-items:center}
-.compass{background:rgba(255,255,255,.95);color:#111;padding:8px;border-radius:16px;text-align:center;width:64px;box-shadow:0 3px 10px rgba(0,0,0,.2)}
+/* Bussola e tasto GPS stile Google Maps */
+.right-controls{position:absolute;right:12px;top:155px;z-index:1000;display:flex;flex-direction:column;gap:12px;align-items:center}
+.compass{background:rgba(255,255,255,.96);color:#111;padding:8px;border-radius:16px;text-align:center;width:62px;box-shadow:0 3px 12px rgba(0,0,0,.22)}
 .arrow{font-size:22px;display:inline-block;transition:transform .2s}
 .dir{font-size:11px;font-weight:800;color:#1a73e8;margin-top:2px}
-.gps-btn{background:#fff;border:none;width:50px;height:50px;border-radius:50%;box-shadow:0 3px 12px rgba(0,0,0,.25);font-size:22px;display:flex;align-items:center;justify-content:center}
+.gps-btn{background:#fff;border:none;width:50px;height:50px;border-radius:50%;box-shadow:0 3px 14px rgba(0,0,0,.28);font-size:22px;display:flex;align-items:center;justify-content:center;color:#1a73e8}
 
-.sheet{position:absolute;bottom:0;left:0;right:0;z-index:1001;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -4px 20px rgba(0,0,0,.2);max-height:48vh;display:flex;flex-direction:column;transition:transform .3s}
+/* Pallino posizione utente stile Google Maps */
+.user-dot{width:18px;height:18px;background:#1a73e8;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 8px rgba(26,115,232,.25), 0 2px 6px rgba(0,0,0,.3)}
+
+/* Pannello risultati vicini / Dettaglio */
+.sheet{position:absolute;bottom:0;left:0;right:0;z-index:1001;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -4px 22px rgba(0,0,0,.22);max-height:48vh;display:flex;flex-direction:column;transition:transform .3s}
 .sheet.hidden{transform:translateY(105%)}
 .sheet-head{padding:14px 18px 10px;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center}
-.sheet-title{font-size:16px;font-weight:700;color:#111}
-.close-btn{background:#f1f3f4;border:none;border-radius:50%;width:30px;height:30px;font-weight:700;color:#444}
-.sheet-body{overflow-y:auto;padding:10px 18px 26px}
+.sheet-title{font-size:16px;font-weight:700;color:#202124}
+.close-btn{background:#f1f3f4;border:none;border-radius:50%;width:30px;height:30px;font-weight:700;color:#5f6368}
+.sheet-body{overflow-y:auto;padding:10px 18px 28px}
 
-.near-item{padding:12px 0;border-bottom:1px solid #f0f0f0;display:flex;justify-content:space-between;align-items:center;gap:10px}
-.near-name{font-size:15px;font-weight:600;color:#111}
-.near-sub{font-size:12px;color:#666;margin-top:2px}
+.near-item{padding:12px 0;border-bottom:1px solid #f1f3f4;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.near-name{font-size:15px;font-weight:600;color:#202124}
+.near-sub{font-size:12px;color:#5f6368;margin-top:2px}
 .near-dist{background:#e8f0fe;color:#1a73e8;font-weight:700;font-size:12px;padding:5px 9px;border-radius:12px;white-space:nowrap}
 
 .det-badge{display:inline-block;background:#e8f0fe;color:#1a73e8;font-size:12px;font-weight:700;padding:4px 9px;border-radius:8px;margin-bottom:8px}
-.det-info{font-size:14px;color:#444;line-height:1.45;margin-bottom:8px}
+.det-info{font-size:14px;color:#3c4043;line-height:1.45;margin-bottom:8px}
 .det-hours{font-size:13px;color:#188038;font-weight:600;margin-bottom:12px}
-.route-box{background:#f1f8ff;border:1px solid #cce3ff;padding:11px;border-radius:12px;font-size:14px;font-weight:700;color:#1a73e8;margin-bottom:12px;display:none}
+.route-box{background:#e8f0fe;border:1px solid #d2e3fc;padding:11px;border-radius:12px;font-size:14px;font-weight:700;color:#1a73e8;margin-bottom:12px;display:none}
 .go-btn{width:100%;background:#1a73e8;color:#fff;border:none;padding:14px;border-radius:14px;font-size:16px;font-weight:700}
-.loader{text-align:center;padding:20px;color:#666;font-size:14px}
+.loader{text-align:center;padding:20px;color:#5f6368;font-size:14px}
 </style>
 </head>
 <body>
@@ -86,7 +93,7 @@ html,body,#map{height:100%;width:100%;overflow:hidden;background:#e5e3df}
     <div class="arrow" id="arr">🧭</div>
     <div class="dir" id="dir">NORD</div>
   </div>
-  <button class="gps-btn" onclick="locateUser(false)" title="La mia posizione">🎯</button>
+  <button class="gps-btn" onclick="locateUser(false)" title="La mia posizione">⌖</button>
 </div>
 
 <div id="map"></div>
@@ -99,18 +106,21 @@ html,body,#map{height:100%;width:100%;overflow:hidden;background:#e5e3df}
   <div class="sheet-body" id="sheetBody"></div>
 </div>
 
-<script src="https://unpkg.com"></script>
 <script>
-const map = L.map('map', { zoomControl: false }).setView([45.4371, 12.3326], 15);
-L.tileLayer('https://{s}about:sanitized{z}/{x}/{y}{r}.png', {
-  attribution: '© OpenStreetMap © CARTO',
-  maxZoom: 19
-}).addTo(map);
+// Carica Leaflet dinamicamente con URL protetto dal taglio
+const P = "https:" + "//";
+const css = document.createElement("link");
+css.rel = "stylesheet";
+css.href = P + "https://unpkg.com";
+document.head.appendChild(css);
 
+const scr = document.createElement("script");
+scr.src = P + "https://unpkg.com";
+scr.onload = initApp;
+document.body.appendChild(scr);
+
+let map, userMarker, markersLayer, routeLayer;
 let userPos = [45.4371, 12.3326];
-let userMarker = null;
-let markersLayer = L.layerGroup().addTo(map);
-let routeLayer = null;
 let currentPlaces = [];
 let activeCat = null;
 let activeStar = 'all';
@@ -123,6 +133,28 @@ const coreLandmarks = [
   { name: "Collezione Peggy Guggenheim", cat: "museo", sub: "Museo d'Arte Moderna", lat: 45.4307, lng: 12.3315, hours: "10:00 - 18:00 (Chiuso Mar)", desc: "Capolavori del Novecento a Palazzo Venier dei Leoni sul Canal Grande." },
   { name: "Mercato di Rialto", cat: "alimentari", sub: "Mercato Storico", lat: 45.4391, lng: 12.3346, hours: "07:30 - 13:00 (Chiuso Dom)", desc: "Storico mercato del pesce (Pescaria) e di frutta e verdura (Erbaria)." }
 ];
+
+function initApp() {
+  map = L.map('map', { zoomControl: false }).setView(userPos, 15);
+  L.tileLayer(P + 'https://cartocdn.com{z}/{x}/{y}{r}.png', {
+    attribution: '© OpenStreetMap © CARTO',
+    maxZoom: 19
+  }).addTo(map);
+
+  markersLayer = L.layerGroup().addTo(map);
+  updateUserMarker(userPos);
+  locateUser(true);
+}
+
+function updateUserMarker(pos) {
+  if (!map) return;
+  const icon = L.divIcon({ className: '', html: '<div class="user-dot"></div>', iconSize:, iconAnchor: [9, 9] });
+  if (!userMarker) {
+    userMarker = L.marker(pos, { icon: icon }).addTo(map).bindPopup("La tua posizione");
+  } else {
+    userMarker.setLatLng(pos);
+  }
+}
 
 function getDistance(lat1, lon1, lat2, lon2) {
   const R = 6371e3;
@@ -140,27 +172,7 @@ async function fetchCategoryPlaces(cat) {
   sheet.classList.remove('hidden');
 
   const queries = {
-    fontana: `node["amenity"="drinking_water"](45.425,12.305,45.450,12.365);`,
-    tabacchi: `node["shop"="tobacco"](45.425,12.305,45.450,12.365);`,
-    poste: `node["amenity"="post_office"](45.425,12.305,45.450,12.365);way["amenity"="post_office"](45.425,12.305,45.450,12.365);`,
-    farmacia: `node["amenity"="pharmacy"](45.425,12.305,45.450,12.365);`,
-    alimentari: `node["shop"~"supermarket|convenience|bakery|greengrocer"](45.425,12.305,45.450,12.365);`,
-    museo: `node["tourism"="museum"](45.425,12.305,45.450,12.365);way["tourism"="museum"](45.425,12.305,45.450,12.365);`,
-    monumento: `node["historic"~"monument|memorial|palace|church"](45.425,12.305,45.450,12.365);way["historic"~"monument|palace|church"](45.425,12.305,45.450,12.365);`,
-    hotel: `node["tourism"~"hotel|guest_house|hostel"](45.425,12.305,45.450,12.365);way["tourism"~"hotel|guest_house|hostel"](45.425,12.305,45.450,12.365);`
-  };
-
-  try {
-    const q = `[out:json][timeout:15];(${queries[cat]});out center;`;
-    const res = await fetch('https://overpass-api.de' + encodeURIComponent(q));
-    const data = await res.json();
-
-    let results = data.elements.map(el => {
-      const lat = el.lat || el.center.lat;
-      const lng = el.lon || el.center.lon;
-      const tags = el.tags || {};
-      let name = tags.name || defaultName(cat);
-      let stars = tags.stars || (tags.tourism === 'guest_house' ? 'bnb' : '');
-      let sub = formatSub(cat, tags);
-      return {
-        name, cat, sub, stars, lat, lng,
+    fontana: 'node["amenity"="drinking_water"](45.425,12.305,45.450,12.365);',
+    tabacchi: 'node["shop"="tobacco"](45.425,12.305,45.450,12.365);',
+    poste: 'node["amenity"="post_office"](45.425,12.305,45.450,12.365);way["amenity"="post_office"](45.425,12.305,45.450,12.365);',
+    farmacia: 'node["amenity"="pharmacy"](45.425,12.305,45.450,12.365);',
