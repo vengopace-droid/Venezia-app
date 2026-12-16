@@ -1,35 +1,13 @@
 <!DOCTYPE html>
 <html>
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Venezia Passo 1</title>
-<style>
-  html, body, #map { height: 100%; margin: 0; padding: 0; }
-</style>
-</head>
-<body>
-<div id="map"></div>
-<script>
-  const h = "https://";
-  const l = document.createElement("link");
-  l.rel = "stylesheet";
-  l.href = h + "unpkg.com" + "/leaflet@1.9.4/dist/leaflet.css";
-  document.head.appendChild(l);
-
-  const s = document.createElement("script");
-  s.src = h + "unpkg.com" + "/leaflet@1.9.4/dist/leaflet.js";
-  s.onload = () => {
-    const map = L.map("map").setView([45.4371, 12.3326], 15);
-    L.tileLayer(h + "tile.openstreetmap.org" + "/{z}/{x}/{y}.png").addTo(map);
-
-    navigator.geolocation.watchPosition(p => {
-      const pos = [p.coords.latitude, p.coords.longitude];
-      L.circleMarker(pos, { radius: 9, fillColor: "#1a73e8", color: "#fff", weight: 3, fillOpacity: 1 }).addTo(map);
-      map.setView(pos, 16);
-    });
-  };
-  document.body.appendChild(s);
-</script>
+<body style="background:#1a73e8;color:white;font-family:sans-serif;text-align:center;padding-top:100px">
+  <h1>FUNZIONA!</h1>
+  <p id="gps">Cerco posizione...</p>
+  <script>
+    navigator.geolocation.getCurrentPosition(
+      p => document.getElementById("gps").innerText = "GPS OK: " + p.coords.latitude + ", " + p.coords.longitude,
+      e => document.getElementById("gps").innerText = "Errore GPS: " + e.message
+    );
+  </script>
 </body>
 </html>
