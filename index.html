@@ -4,139 +4,162 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Venezia Walk</title>
-<link rel="stylesheet" href="https://unpkg.com">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Venezia Walk - Mappa & Guida</title>
+<link rel="stylesheet" href="https://unpkg.com" />
 <style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,sans-serif}
-html,body,#map{height:100%;width:100%;overflow:hidden;background:#e5e3df}
-.top-ui{position:absolute;top:12px;left:10px;right:10px;z-index:1000;display:flex;flex-direction:column;gap:8px}
-.search-box{display:flex;background:#fff;border-radius:14px;padding:10px 14px;box-shadow:0 4px 15px rgba(0,0,0,.2);align-items:center;gap:8px}
-.search-box input{border:none;outline:none;width:100%;font-size:16px}
-.cats{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+html,body,#map{height:100%;width:100%;overflow:hidden;background:#f2efe9}
+
+/* Barra superiore stile Google Maps */
+.top-ui{position:absolute;top:env(safe-area-inset-top,12px);left:10px;right:10px;z-index:1000;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.search-box{pointer-events:auto;display:flex;background:#fff;border-radius:24px;padding:11px 16px;box-shadow:0 3px 12px rgba(0,0,0,.18);align-items:center;gap:10px}
+.search-box input{border:none;outline:none;width:100%;font-size:16px;color:#111}
+.clear-q{background:none;border:none;font-size:16px;color:#888;display:none}
+
+/* Caselle categorie */
+.cats{pointer-events:auto;display:flex;gap:7px;overflow-x:auto;padding:2px 2px 6px}
 .cats::-webkit-scrollbar{display:none}
-.cat{background:#fff;border:none;border-radius:20px;padding:7px 13px;font-size:13px;font-weight:600;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.15);color:#222}
-.cat.active{background:#007AFF;color:#fff}
-.compass{position:absolute;right:12px;top:115px;z-index:1000;background:rgba(20,20,20,.88);color:#fff;padding:10px;border-radius:16px;text-align:center;width:78px}
-.arrow{font-size:24px;display:inline-block;transition:transform .2s}
-.dir{font-size:12px;font-weight:700;margin-top:2px;color:#4CD964}
-.gps{margin-top:8px;background:#007AFF;border:none;color:#fff;border-radius:10px;padding:6px;width:100%;font-size:11px;font-weight:600}
-.card{position:absolute;bottom:0;left:0;right:0;z-index:1001;background:#fff;border-radius:22px 22px 0 0;padding:18px 20px 26px;box-shadow:0 -5px 25px rgba(0,0,0,.25);transform:translateY(110%);transition:transform .3s}
-.card.open{transform:translateY(0)}
-.chead{display:flex;justify-content:space-between;align-items:start}
-.ctitle{font-size:19px;font-weight:700}
-.cbadge{font-size:12px;background:#eef5ff;color:#007AFF;padding:3px 8px;border-radius:8px;font-weight:600;display:inline-block;margin-top:4px}
-.close{background:#eee;border:none;border-radius:50%;width:30px;height:30px;font-weight:700}
-.cdesc{font-size:14px;color:#444;margin:10px 0}
-.chours{font-size:13px;color:#2e7d32;font-weight:600;margin-bottom:10px}
-.rinfo{background:#f4f6f8;padding:10px;border-radius:12px;font-size:14px;font-weight:600;margin-bottom:10px;display:none}
-.nbtn{width:100%;background:#007AFF;color:#fff;border:none;padding:14px;border-radius:14px;font-size:16px;font-weight:700}
+.cat{background:#fff;border:1px solid #e0e0e0;border-radius:20px;padding:8px 14px;font-size:13px;font-weight:600;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.1);color:#222;display:flex;align-items:center;gap:5px}
+.cat.active{background:#1a73e8;color:#fff;border-color:#1a73e8}
+
+/* Sotto-filtro stelle hotel */
+.sub-cats{pointer-events:auto;display:none;gap:6px;overflow-x:auto;padding-bottom:4px}
+.sub-cats.show{display:flex}
+.sub-cat{background:#fff;border:1px solid #1a73e8;color:#1a73e8;border-radius:16px;padding:5px 11px;font-size:12px;font-weight:700;white-space:nowrap}
+.sub-cat.active{background:#1a73e8;color:#fff}
+
+/* Bussola e tasto Mia Posizione */
+.right-controls{position:absolute;right:12px;top:155px;z-index:1000;display:flex;flex-direction:column;gap:10px;align-items:center}
+.compass{background:rgba(255,255,255,.95);color:#111;padding:8px;border-radius:16px;text-align:center;width:64px;box-shadow:0 3px 10px rgba(0,0,0,.2)}
+.arrow{font-size:22px;display:inline-block;transition:transform .2s}
+.dir{font-size:11px;font-weight:800;color:#1a73e8;margin-top:2px}
+.gps-btn{background:#fff;border:none;width:50px;height:50px;border-radius:50%;box-shadow:0 3px 12px rgba(0,0,0,.25);font-size:22px;display:flex;align-items:center;justify-content:center}
+
+/* Pannello risultati vicini / Scheda dettaglio */
+.sheet{position:absolute;bottom:0;left:0;right:0;z-index:1001;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -4px 20px rgba(0,0,0,.2);max-height:48vh;display:flex;flex-direction:column;transition:transform .3s}
+.sheet.hidden{transform:translateY(105%)}
+.sheet-head{padding:14px 18px 10px;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center}
+.sheet-title{font-size:16px;font-weight:700;color:#111}
+.close-btn{background:#f1f3f4;border:none;border-radius:50%;width:30px;height:30px;font-weight:700;color:#444}
+.sheet-body{overflow-y:auto;padding:10px 18px 24px}
+
+/* Lista vicini */
+.near-item{padding:12px 0;border-bottom:1px solid #f0f0f0;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.near-name{font-size:15px;font-weight:600;color:#111}
+.near-sub{font-size:12px;color:#666;margin-top:2px}
+.near-dist{background:#e8f0fe;color:#1a73e8;font-weight:700;font-size:12px;padding:5px 9px;border-radius:12px;white-space:nowrap}
+
+/* Dettaglio singolo luogo */
+.det-badge{display:inline-block;background:#e8f0fe;color:#1a73e8;font-size:12px;font-weight:700;padding:4px 9px;border-radius:8px;margin-bottom:8px}
+.det-info{font-size:14px;color:#444;line-height:1.45;margin-bottom:8px}
+.det-hours{font-size:13px;color:#188038;font-weight:600;margin-bottom:12px}
+.route-box{background:#f1f8ff;border:1px solid #cce3ff;padding:11px;border-radius:12px;font-size:14px;font-weight:700;color:#1a73e8;margin-bottom:12px;display:none}
+.go-btn{width:100%;background:#1a73e8;color:#fff;border:none;padding:14px;border-radius:14px;font-size:16px;font-weight:700}
+.loader{text-align:center;padding:20px;color:#666;font-size:14px}
 </style>
 </head>
 <body>
+
 <div class="top-ui">
-  <div class="search-box"><span>🔍</span><input id="q" placeholder="Cerca Rialto, fontana, hotel..."></div>
-  <div class="cats">
-    <button class="cat active" data-c="all">Tutti</button>
+  <div class="search-box">
+    <span>🔍</span>
+    <input id="q" placeholder="Cerca Rialto, San Marco, hotel, farmacia..." autocomplete="off">
+    <button class="clear-q" id="clearQ" onclick="resetSearch()">✕</button>
+  </div>
+  <div class="cats" id="catBar">
     <button class="cat" data-c="monumento">🏛️ Monumenti</button>
     <button class="cat" data-c="museo">🖼️ Musei</button>
     <button class="cat" data-c="hotel">🏨 Hotel & B&B</button>
     <button class="cat" data-c="fontana">💧 Fontane</button>
+    <button class="cat" data-c="alimentari">🛒 Alimentari & Mercati</button>
     <button class="cat" data-c="tabacchi">🚬 Tabacchi</button>
-    <button class="cat" data-c="alimentari">🛒 Alimentari</button>
     <button class="cat" data-c="poste">📮 Poste</button>
+    <button class="cat" data-c="farmacia">🏥 Farmacie</button>
+  </div>
+  <div class="sub-cats" id="hotelStars">
+    <button class="sub-cat active" data-star="all">Tutti</button>
+    <button class="sub-cat" data-star="1">1 ★</button>
+    <button class="sub-cat" data-star="2">2 ★</button>
+    <button class="sub-cat" data-star="3">3 ★</button>
+    <button class="sub-cat" data-star="4">4 ★</button>
+    <button class="sub-cat" data-star="5">5 ★</button>
+    <button class="sub-cat" data-star="bnb">B&B / Affittacamere</button>
   </div>
 </div>
-<div class="compass">
-  <div class="arrow" id="arr">🧭</div>
-  <div class="dir" id="dir">NORD</div>
-  <button class="gps" onclick="locate()">📍 Dove sono</button>
+
+<div class="right-controls">
+  <div class="compass">
+    <div class="arrow" id="arr">🧭</div>
+    <div class="dir" id="dir">NORD</div>
+  </div>
+  <button class="gps-btn" onclick="locateUser()" title="La mia posizione">🎯</button>
 </div>
+
 <div id="map"></div>
-<div class="card" id="card">
-  <div class="chead">
-    <div><div class="ctitle" id="ct"></div><div class="cbadge" id="cc"></div></div>
-    <button class="close" onclick="document.getElementById('card').classList.remove('open')">✕</button>
+
+<div class="sheet hidden" id="sheet">
+  <div class="sheet-head">
+    <div class="sheet-title" id="sheetTitle">Vicino a te</div>
+    <button class="close-btn" onclick="closeSheet()">✕</button>
   </div>
-  <p class="cdesc" id="cd"></p>
-  <div class="chours" id="ch"></div>
-  <div class="rinfo" id="ri"></div>
-  <button class="nbtn" id="nb">🚶 Calcola percorso a piedi</button>
+  <div class="sheet-body" id="sheetBody"></div>
 </div>
+
 <script src="https://unpkg.com"></script>
 <script>
-const map=L.map('map',{zoomControl:false}).setView([45.4371,12.3326],15);
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map);
-const places=[
-  {n:"Ponte di Rialto",c:"monumento",s:"Monumento Storico",lat:45.4380,lng:12.3358,h:"Sempre aperto",d:"Il ponte più antico sul Canal Grande."},
-  {n:"Basilica di San Marco",c:"monumento",s:"Monumento Storico",lat:45.4345,lng:12.3397,h:"09:30 - 17:15",d:"Capolavoro bizantino in Piazza San Marco."},
-  {n:"Palazzo Ducale",c:"museo",s:"Museo Civico",lat:45.4337,lng:12.3404,h:"09:00 - 19:00",d:"Antica sede del Doge e Ponte dei Sospiri."},
-  {n:"Gallerie dell'Accademia",c:"museo",s:"Museo d'Arte",lat:45.4313,lng:12.3280,h:"08:15 - 19:15",d:"Collezione di pittura veneziana."},
-  {n:"Hotel Danieli",c:"hotel",s:"Hotel 5 Stelle",lat:45.4338,lng:12.3422,h:"24h",d:"Hotel storico su Riva degli Schiavoni."},
-  {n:"Hotel Ai Reali",c:"hotel",s:"Hotel 4 Stelle",lat:45.4361,lng:12.3375,h:"24h",d:"Hotel tra Rialto e San Marco."},
-  {n:"Locanda Ca' Le Vele",c:"hotel",s:"B&B",lat:45.4412,lng:12.3321,h:"14:00 - 20:00",d:"B&B affacciato sul canale a Cannaregio."},
-  {n:"Fontanella San Bortolomio",c:"fontana",s:"Acqua Potabile",lat:45.4375,lng:12.3368,h:"Sempre attiva",d:"Acqua gratuita vicino a Rialto."},
-  {n:"Fontanella Santa Margherita",c:"fontana",s:"Acqua Potabile",lat:45.4343,lng:12.3236,h:"Sempre attiva",d:"Punto acqua a Dorsoduro."},
-  {n:"Tabaccheria Rialto",c:"tabacchi",s:"Tabacchi & Biglietti ACTV",lat:45.4377,lng:12.3362,h:"07:30 - 20:00",d:"Tabacchi e biglietti vaporetti."},
-  {n:"Mercato di Rialto",c:"alimentari",s:"Mercato & Alimentari",lat:45.4391,lng:12.3346,h:"07:30 - 13:00",d:"Mercato storico del pesce e ortofrutta."},
-  {n:"Conad City Rialto",c:"alimentari",s:"Supermercato",lat:45.4384,lng:12.3376,h:"08:00 - 20:30",d:"Supermercato vicino a Rialto."},
-  {n:"Poste Fondaco dei Tedeschi",c:"poste",s:"Ufficio Postale",lat:45.4382,lng:12.3365,h:"08:20 - 19:05",d:"Ufficio postale centrale."}
+// 1. Mappa nitida stile Google Maps centrata su Venezia
+const map = L.map('map', { zoomControl: false }).setView([45.4371, 12.3326], 15);
+L.tileLayer('https://{s}about:sanitized{z}/{x}/{y}{r}.png', {
+  attribution: '© OpenStreetMap © CARTO',
+  maxZoom: 19
+}).addTo(map);
+
+let userPos = [45.4371, 12.3326]; // Posizione iniziale (San Polo / Rialto)
+let userMarker = null;
+let markersLayer = L.layerGroup().addTo(map);
+let routeLayer = null;
+let currentPlaces = [];
+let activeCat = null;
+let activeStar = 'all';
+
+// Punti storici principali sempre disponibili anche offline
+const coreLandmarks = [
+  { name: "Ponte di Rialto", cat: "monumento", sub: "Monumento Storico", lat: 45.4380, lng: 12.3358, hours: "Sempre aperto (24h)", desc: "Il ponte più antico e celebre sul Canal Grande, circondato da botteghe storiche." },
+  { name: "Basilica di San Marco", cat: "monumento", sub: "Monumento Storico", lat: 45.4345, lng: 12.3397, hours: "09:30 - 17:15 (Dom dalle 14:00)", desc: "Capolavoro dell'architettura bizantina affacciato su Piazza San Marco." },
+  { name: "Palazzo Ducale", cat: "museo", sub: "Museo Civico", lat: 45.4337, lng: 12.3404, hours: "09:00 - 19:00", desc: "Antica sede del Doge, collegato alle Prigioni dal Ponte dei Sospiri." },
+  { name: "Gallerie dell'Accademia", cat: "museo", sub: "Museo d'Arte", lat: 45.4313, lng: 12.3280, hours: "08:15 - 19:15 (Lun fino 14:00)", desc: "La più importante raccolta di pittura veneziana dal '300 al '700." },
+  { name: "Collezione Peggy Guggenheim", cat: "museo", sub: "Museo d'Arte Moderna", lat: 45.4307, lng: 12.3315, hours: "10:00 - 18:00 (Chiuso Mar)", desc: "Capolavori del Novecento a Palazzo Venier dei Leoni sul Canal Grande." },
+  { name: "Mercato di Rialto", cat: "alimentari", sub: "Mercato Storico", lat: 45.4391, lng: 12.3346, hours: "07:30 - 13:00 (Chiuso Dom)", desc: "Storico mercato del pesce (Pescaria) e di frutta e verdura (Erbaria)." }
 ];
-let ms=[],uPos=[45.4371,12.3326],uMark=null,rLayer=null,sel=null;
-function draw(cat='all',txt=''){
-  ms.forEach(m=>map.removeLayer(m));ms=[];
-  places.forEach(p=>{
-    if((cat==='all'||p.c===cat)&&(p.n.toLowerCase().includes(txt.toLowerCase())||p.s.toLowerCase().includes(txt.toLowerCase()))){
-      const m=L.marker([p.lat,p.lng]).addTo(map);
-      m.on('click',()=>{
-        sel=p;
-        document.getElementById('ct').innerText=p.n;
-        document.getElementById('cc').innerText=p.s;
-        document.getElementById('cd').innerText=p.d;
-        document.getElementById('ch').innerText="🕒 "+p.h;
-        document.getElementById('ri').style.display='none';
-        document.getElementById('card').classList.add('open');
-        map.panTo([p.lat,p.lng]);
-      });
-      ms.push(m);
-    }
-  });
+
+// Calcolo distanza in metri tra due coordinate
+function getDistance(lat1, lon1, lat2, lon2) {
+  const R = 6371e3;
+  const p1 = lat1 * Math.PI/180, p2 = lat2 * Math.PI/180;
+  const dp = (lat2-lat1) * Math.PI/180, dl = (lon2-lon1) * Math.PI/180;
+  const a = Math.sin(dp/2)**2 + Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)**2;
+  return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a)));
 }
-draw();
-document.querySelectorAll('.cat').forEach(b=>b.onclick=()=>{
-  document.querySelectorAll('.cat').forEach(x=>x.classList.remove('active'));
-  b.classList.add('active');
-  draw(b.dataset.c,document.getElementById('q').value);
-});
-document.getElementById('q').oninput=e=>draw(document.querySelector('.cat.active').dataset.c,e.target.value);
-document.getElementById('nb').onclick=async()=>{
-  if(!sel)return;
-  const ri=document.getElementById('ri');ri.style.display='block';ri.innerText="Calcolo percorso...";
-  const res=await fetch(`https://project-osrm.org{uPos[1]},${uPos[0]};${sel.lng},${sel.lat}?overview=full&geometries=geojson`);
-  const data=await res.json();
-  if(data.routes&&data.routes[0]){
-    const r=data.routes[0];
-    if(rLayer)map.removeLayer(rLayer);
-    rLayer=L.geoJSON(r.geometry,{style:{color:'#007AFF',weight:6}}).addTo(map);
-    map.fitBounds(rLayer.getBounds(),{padding:[50,50]});
-    ri.innerText=`🚶 ${Math.round(r.distance)} m • ${Math.max(1,Math.round(r.duration/60))} min`;
-  }
-};
-function locate(){
-  navigator.geolocation.watchPosition(p=>{
-    uPos=[p.coords.latitude,p.coords.longitude];
-    if(!uMark)uMark=L.circleMarker(uPos,{radius:9,fillColor:"#007AFF",color:"#fff",weight:3,fillOpacity:1}).addTo(map);
-    else uMark.setLatLng(uPos);
-    map.setView(uPos,16);
-  },()=>alert("Attiva il GPS su Safari"),{enableHighAccuracy:true});
-  if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){
-    DeviceOrientationEvent.requestPermission().then(s=>{if(s==='granted')window.addEventListener('deviceorientation',comp)});
-  }else window.addEventListener('deviceorientation',comp);
-}
-function comp(e){
-  let h=e.webkitCompassHeading||(360-e.alpha);if(h==null)return;
-  document.getElementById('arr').style.transform=`rotate(${-h}deg)`;
-  document.getElementById('dir').innerText=['NORD','NE','EST','SE','SUD','SO','OVEST','NO'][Math.round(h/45)%8];
-}
-</script>
-</body>
-</html>
+
+// 2. Scarica dati REALI di Venezia da OpenStreetMap per categoria
+async function fetchCategoryPlaces(cat) {
+  const sheet = document.getElementById('sheet');
+  const body = document.getElementById('sheetBody');
+  document.getElementById('sheetTitle').innerText = "Ricerca in zona...";
+  body.innerHTML = '<div class="loader">Caricamento luoghi reali a Venezia...</div>';
+  sheet.classList.remove('hidden');
+
+  const queries = {
+    fontana: `node["amenity"="drinking_water"](45.425,12.305,45.450,12.365);`,
+    tabacchi: `node["shop"="tobacco"](45.425,12.305,45.450,12.365);`,
+    poste: `node["amenity"="post_office"](45.425,12.305,45.450,12.365);way["amenity"="post_office"](45.425,12.305,45.450,12.365);`,
+    farmacia: `node["amenity"="pharmacy"](45.425,12.305,45.450,12.365);`,
+    alimentari: `node["shop"~"supermarket|convenience|bakery|greengrocer"](45.425,12.305,45.450,12.365);`,
+    museo: `node["tourism"="museum"](45.425,12.305,45.450,12.365);way["tourism"="museum"](45.425,12.305,45.450,12.365);`,
+    monumento: `node["historic"~"monument|memorial|palace|church"](45.425,12.305,45.450,12.365);way["historic"~"monument|palace|church"](45.425,12.305,45.450,12.365);`,
+    hotel: `node["tourism"~"hotel|guest_house|hostel"](45.425,12.305,45.450,12.365);way["tourism"~"hotel|guest_house|hostel"](45.425,12.305,45.450,12.365);`
+  };
+
+  try {
+    const q = `[out:json][timeout:15];(${queries[cat]});out center;`;
