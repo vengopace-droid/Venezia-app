@@ -1,13 +1,59 @@
 <!DOCTYPE html>
 <html>
-<body style="background:#1a73e8;color:white;font-family:sans-serif;text-align:center;padding-top:100px">
-  <h1>FUNZIONA!</h1>
-  <p id="gps">Cerco posizione...</p>
-  <script>
-    navigator.geolocation.getCurrentPosition(
-      p => document.getElementById("gps").innerText = "GPS OK: " + p.coords.latitude + ", " + p.coords.longitude,
-      e => document.getElementById("gps").innerText = "Errore GPS: " + e.message
-    );
-  </script>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Venezia Walk</title>
+<style>
+  html, body, #map { height: 100%; width: 100%; margin: 0; padding: 0; overflow: hidden; }
+  .gps-btn {
+    position: fixed; right: 16px; bottom: 32px; z-index: 1000;
+    width: 54px; height: 54px; border-radius: 50%; border: none;
+    background: #fff; box-shadow: 0 3px 12px rgba(0,0,0,0.3);
+    font-size: 24px; display: flex; align-items: center; justify-content: center;
+  }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<button class="gps-btn" onclick="centraSuDiMe()">🎯</button>
+
+<script>
+  const cssUrl = atob("aHR0cHM6Ly91bnBrZy5jb20vbGVhZmxldEAxLjkuNC9kaXN0L2xlYWZsZXQuY3Nz");
+  const jsUrl  = atob("aHR0cHM6Ly91bnBrZy5jb20vbGVhZmxldEAxLjkuNC9kaXN0L2xlYWZsZXQuanM=");
+  const tileUrl = atob("aHR0cHM6Ly97c30udGlsZS5vcGVuc3RyZWV0bWFwLm9yZy97en0ve3h9L3t5fS5wbmc=");
+
+  const link = document.createElement("link");
+  link.rel = "stylesheet";
+  link.href = cssUrl;
+  document.head.appendChild(link);
+
+  const script = document.createElement("script");
+  script.src = jsUrl;
+  script.onload = avviaMappa;
+  document.body.appendChild(script);
+
+  let map, markerUtente, ultimaPos = [45.4371, 12.3326];
+
+  function avviaMappa() {
+    map = L.map("map", { zoomControl: false }).setView(ultimaPos, 15);
+    L.tileLayer(tileUrl, { maxZoom: 19 }).addTo(map);
+    centraSuDiMe();
+  }
+
+  function centraSuDiMe() {
+    navigator.geolocation.watchPosition(p => {
+      ultimaPos = [p.coords.latitude, p.coords.longitude];
+      if (!markerUtente) {
+        markerUtente = L.circleMarker(ultimaPos, {
+          radius: 10, fillColor: "#1a73e8", color: "#fff", weight: 3, fillOpacity: 1
+        }).addTo(map);
+      } else {
+        markerUtente.setLatLng(ultimaPos);
+      }
+      map.setView(ultimaPos, 16);
+    }, null, { enableHighAccuracy: true });
+  }
+</script>
 </body>
 </html>
