@@ -5,52 +5,45 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>Venezia Walk - Mappa & Guida</title>
+<title>Venezia Walk</title>
 <link rel="stylesheet" href="https://unpkg.com" />
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-html,body,#map{height:100%;width:100%;overflow:hidden;background:#f2efe9}
+html,body,#map{height:100%;width:100%;overflow:hidden;background:#e5e3df}
 
-/* Barra superiore stile Google Maps */
 .top-ui{position:absolute;top:env(safe-area-inset-top,12px);left:10px;right:10px;z-index:1000;display:flex;flex-direction:column;gap:8px;pointer-events:none}
 .search-box{pointer-events:auto;display:flex;background:#fff;border-radius:24px;padding:11px 16px;box-shadow:0 3px 12px rgba(0,0,0,.18);align-items:center;gap:10px}
 .search-box input{border:none;outline:none;width:100%;font-size:16px;color:#111}
 .clear-q{background:none;border:none;font-size:16px;color:#888;display:none}
 
-/* Caselle categorie */
 .cats{pointer-events:auto;display:flex;gap:7px;overflow-x:auto;padding:2px 2px 6px}
 .cats::-webkit-scrollbar{display:none}
 .cat{background:#fff;border:1px solid #e0e0e0;border-radius:20px;padding:8px 14px;font-size:13px;font-weight:600;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.1);color:#222;display:flex;align-items:center;gap:5px}
 .cat.active{background:#1a73e8;color:#fff;border-color:#1a73e8}
 
-/* Sotto-filtro stelle hotel */
 .sub-cats{pointer-events:auto;display:none;gap:6px;overflow-x:auto;padding-bottom:4px}
 .sub-cats.show{display:flex}
 .sub-cat{background:#fff;border:1px solid #1a73e8;color:#1a73e8;border-radius:16px;padding:5px 11px;font-size:12px;font-weight:700;white-space:nowrap}
 .sub-cat.active{background:#1a73e8;color:#fff}
 
-/* Bussola e tasto Mia Posizione */
 .right-controls{position:absolute;right:12px;top:155px;z-index:1000;display:flex;flex-direction:column;gap:10px;align-items:center}
 .compass{background:rgba(255,255,255,.95);color:#111;padding:8px;border-radius:16px;text-align:center;width:64px;box-shadow:0 3px 10px rgba(0,0,0,.2)}
 .arrow{font-size:22px;display:inline-block;transition:transform .2s}
 .dir{font-size:11px;font-weight:800;color:#1a73e8;margin-top:2px}
 .gps-btn{background:#fff;border:none;width:50px;height:50px;border-radius:50%;box-shadow:0 3px 12px rgba(0,0,0,.25);font-size:22px;display:flex;align-items:center;justify-content:center}
 
-/* Pannello risultati vicini / Scheda dettaglio */
 .sheet{position:absolute;bottom:0;left:0;right:0;z-index:1001;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -4px 20px rgba(0,0,0,.2);max-height:48vh;display:flex;flex-direction:column;transition:transform .3s}
 .sheet.hidden{transform:translateY(105%)}
 .sheet-head{padding:14px 18px 10px;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center}
 .sheet-title{font-size:16px;font-weight:700;color:#111}
 .close-btn{background:#f1f3f4;border:none;border-radius:50%;width:30px;height:30px;font-weight:700;color:#444}
-.sheet-body{overflow-y:auto;padding:10px 18px 24px}
+.sheet-body{overflow-y:auto;padding:10px 18px 26px}
 
-/* Lista vicini */
 .near-item{padding:12px 0;border-bottom:1px solid #f0f0f0;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .near-name{font-size:15px;font-weight:600;color:#111}
 .near-sub{font-size:12px;color:#666;margin-top:2px}
 .near-dist{background:#e8f0fe;color:#1a73e8;font-weight:700;font-size:12px;padding:5px 9px;border-radius:12px;white-space:nowrap}
 
-/* Dettaglio singolo luogo */
 .det-badge{display:inline-block;background:#e8f0fe;color:#1a73e8;font-size:12px;font-weight:700;padding:4px 9px;border-radius:8px;margin-bottom:8px}
 .det-info{font-size:14px;color:#444;line-height:1.45;margin-bottom:8px}
 .det-hours{font-size:13px;color:#188038;font-weight:600;margin-bottom:12px}
@@ -93,7 +86,7 @@ html,body,#map{height:100%;width:100%;overflow:hidden;background:#f2efe9}
     <div class="arrow" id="arr">🧭</div>
     <div class="dir" id="dir">NORD</div>
   </div>
-  <button class="gps-btn" onclick="locateUser()" title="La mia posizione">🎯</button>
+  <button class="gps-btn" onclick="locateUser(false)" title="La mia posizione">🎯</button>
 </div>
 
 <div id="map"></div>
@@ -108,14 +101,13 @@ html,body,#map{height:100%;width:100%;overflow:hidden;background:#f2efe9}
 
 <script src="https://unpkg.com"></script>
 <script>
-// 1. Mappa nitida stile Google Maps centrata su Venezia
 const map = L.map('map', { zoomControl: false }).setView([45.4371, 12.3326], 15);
 L.tileLayer('https://{s}about:sanitized{z}/{x}/{y}{r}.png', {
   attribution: '© OpenStreetMap © CARTO',
   maxZoom: 19
 }).addTo(map);
 
-let userPos = [45.4371, 12.3326]; // Posizione iniziale (San Polo / Rialto)
+let userPos = [45.4371, 12.3326];
 let userMarker = null;
 let markersLayer = L.layerGroup().addTo(map);
 let routeLayer = null;
@@ -123,7 +115,6 @@ let currentPlaces = [];
 let activeCat = null;
 let activeStar = 'all';
 
-// Punti storici principali sempre disponibili anche offline
 const coreLandmarks = [
   { name: "Ponte di Rialto", cat: "monumento", sub: "Monumento Storico", lat: 45.4380, lng: 12.3358, hours: "Sempre aperto (24h)", desc: "Il ponte più antico e celebre sul Canal Grande, circondato da botteghe storiche." },
   { name: "Basilica di San Marco", cat: "monumento", sub: "Monumento Storico", lat: 45.4345, lng: 12.3397, hours: "09:30 - 17:15 (Dom dalle 14:00)", desc: "Capolavoro dell'architettura bizantina affacciato su Piazza San Marco." },
@@ -133,7 +124,6 @@ const coreLandmarks = [
   { name: "Mercato di Rialto", cat: "alimentari", sub: "Mercato Storico", lat: 45.4391, lng: 12.3346, hours: "07:30 - 13:00 (Chiuso Dom)", desc: "Storico mercato del pesce (Pescaria) e di frutta e verdura (Erbaria)." }
 ];
 
-// Calcolo distanza in metri tra due coordinate
 function getDistance(lat1, lon1, lat2, lon2) {
   const R = 6371e3;
   const p1 = lat1 * Math.PI/180, p2 = lat2 * Math.PI/180;
@@ -142,7 +132,6 @@ function getDistance(lat1, lon1, lat2, lon2) {
   return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a)));
 }
 
-// 2. Scarica dati REALI di Venezia da OpenStreetMap per categoria
 async function fetchCategoryPlaces(cat) {
   const sheet = document.getElementById('sheet');
   const body = document.getElementById('sheetBody');
@@ -163,3 +152,15 @@ async function fetchCategoryPlaces(cat) {
 
   try {
     const q = `[out:json][timeout:15];(${queries[cat]});out center;`;
+    const res = await fetch('https://overpass-api.de' + encodeURIComponent(q));
+    const data = await res.json();
+
+    let results = data.elements.map(el => {
+      const lat = el.lat || el.center.lat;
+      const lng = el.lon || el.center.lon;
+      const tags = el.tags || {};
+      let name = tags.name || defaultName(cat);
+      let stars = tags.stars || (tags.tourism === 'guest_house' ? 'bnb' : '');
+      let sub = formatSub(cat, tags);
+      return {
+        name, cat, sub, stars, lat, lng,
